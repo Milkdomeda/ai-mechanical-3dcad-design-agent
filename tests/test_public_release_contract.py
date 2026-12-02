@@ -22,14 +22,6 @@ PUBLIC_README_ASSETS = {
         "089765d799a2dfc761333c89a581b519ee2f914e3b20a146c39140025b78c6f8",
     Path("docs/assets/ai-mechanical-design-showcase.gif"):
         "66c618705ba4d501894735a83ba7edbb8434f96c46b1830179dd1fd237527328",
-    Path("docs/assets/dfm-cnc-connector.png"):
-        "64b75b0a768c622b8d5e1bfcaeab56669d5f99ea98fed16d6a4d928bd16fc1dd",
-    Path("docs/assets/dfm-fff-clamp.png"):
-        "bf4f367be7036fb4bc4a14e8a53282ab8dd53d6985268585e1c8a48074f3f051",
-    Path("docs/assets/dfm-injection-enclosure.png"):
-        "1a2fb2a5214a55add6349ae9ff88cfecec4aa37b61541d6d4a2da73993abbb09",
-    Path("docs/assets/dfm-sheet-metal-tray.png"):
-        "636c8e0284e621cee265fe21a5f272ba9b568a6d576492eb4e688866bcef93c3",
 }
 CAD_OR_REPORT_SUFFIXES = {
     ".fcstd",
@@ -63,11 +55,6 @@ EXPECTED_PROJECT_SKILL_SOURCE_TREES = (
     ".agents/skills/freecad-standard-parts",
     ".agents/skills/mechanical-design",
     ".agents/skills/mechanical-fea",
-    ".agents/skills/mechanical-dfm",
-    ".agents/skills/dfm-fff",
-    ".agents/skills/dfm-machining",
-    ".agents/skills/dfm-injection-molding",
-    ".agents/skills/dfm-sheet-metal",
 )
 REQUIRED_DATABASE_DEPLOYMENT_PUBLIC_TESTS = {
     "tests/database_deployment_helpers.py",

@@ -3,8 +3,3 @@
 runtime-patches/** text eol=lf
 runtime-patches/**/*.patch whitespace=-blank-at-eol
 runtime-patches/**/COPYING.LESSER whitespace=-blank-at-eol
-
-# Preserve the Mechanical DFM trial lock across platforms.
-.agents/skills/mechanical-dfm/** text eol=lf
-.agents/skills/dfm-*/** text eol=lf
-.agents/skills/mechanical-dfm.lock.json text eol=lf

@@ -122,45 +122,11 @@ optional relationship projection is wanted.
 - [`mechanical-design`](.agents/skills/mechanical-design/SKILL.md)
 - [`freecad-standard-parts`](.agents/skills/freecad-standard-parts/SKILL.md)
 - [`freecad-model-validation`](.agents/skills/freecad-model-validation/SKILL.md)
-- [`mechanical-fea`](.agents/skills/mechanical-fea/SKILL.md)
-
-## Mechanical DFM
-
-Mechanical DFM v0.5.0 selects the manufacturing route before CAD, uses the
-process to shape critical features, and verifies the fabrication export against
-the plan. The mechanical-design skill applies it to custom parts. To start a
-standalone DFM review, invoke `$mechanical-dfm` or point your agent to the
-[coordinator](.agents/skills/mechanical-dfm/SKILL.md).
-
-The coordinator routes to [FFF printing](.agents/skills/dfm-fff/SKILL.md),
-[CNC machining](.agents/skills/dfm-machining/SKILL.md),
-[injection molding](.agents/skills/dfm-injection-molding/SKILL.md), and
-[sheet metal](.agents/skills/dfm-sheet-metal/SKILL.md). To use the bundle in
-another project, copy those four specialist directories and the coordinator into
-that project's `.agents/skills/` directory as siblings. The
-[bundle lock](.agents/skills/mechanical-dfm.lock.json) records the exact skill files.
-
-### Paired test examples
-
-Each pair used the same part brief. The comparison shows selected features from
-independent CAD runs with and without the bundle. The sections come from the
-actual test exports.
-
-| Part and process | Matched comparison | Observed feature |
-| --- | --- | --- |
-| Upper clamp<br>FFF printing | ![Clipped clamp sections. R40 has a sharp notch at the saddle shoulder. R52 has a blended root.](docs/assets/dfm-fff-clamp.png) | R52 blends the curved saddle into the flat mount. Both shoulders cleared the notch check in **5/5 with DFM** and **0/5 without**. |
-| Four-port connector<br>CNC machining | ![Port sections. The R57 preparation narrows at the end of the tap drill. The R64 bore stays at one diameter.](docs/assets/dfm-cnc-connector.png) | R57 narrows from the NPT tap-drill diameter to a Ø10 mm passage. R64 keeps a Ø11.11 mm through-bore. The STEP shows the thread preparation. |
-| ABS electronics enclosure<br>Injection molding | ![Mounting-tab root sections. E29 has a blocked vertical steel path. The same path is open in E76.](docs/assets/dfm-injection-enclosure.png) | E29's tool plan calls for a side slide at the tab. E76 changes the split and draft so the tab root releases vertically. |
-| Mounting tray<br>Sheet metal | ![Flat blank details near the outer return bend. T68 has a straight edge. T57 tapers below the bend and runs straight through the bend zone.](docs/assets/dfm-sheet-metal-tray.png) | T57 stops its taper **4 mm** below the bend tangent. It passed the relief screen after that revision. All six final trays passed the geometry checks. |
-
-The examples document CAD and process checks. Physical print fit, tool trials,
-pressure proof and production qualification require separate evidence.
 
 ## Operating boundaries
 
-- Generated models, run reports, raw screenshots, databases, credentials, and
-  customer-specific evidence stay outside the public repository. The selected
-  DFM comparison figures are documentation assets.
+- Generated models, reports, screenshots, databases, credentials, and
+  customer-specific evidence stay outside the public repository.
 - Local MCP and database services remain bound to loopback interfaces.
 - A passed validation report proves only the checks that ran against one exact
   model revision. It is not FEA, manufacturing release, safety certification,

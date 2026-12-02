@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import ast
-from hashlib import sha256
-import json
 import re
 from pathlib import Path
 
@@ -10,18 +8,11 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1] / ".agents" / "skills"
-WORKFLOW_SKILLS = {
+EXPECTED = {
     "mechanical-fea",
     "mechanical-design",
     "freecad-model-validation",
     "freecad-standard-parts",
-}
-DFM_SKILLS = {
-    "mechanical-dfm",
-    "dfm-fff",
-    "dfm-machining",
-    "dfm-injection-molding",
-    "dfm-sheet-metal",
 }
 
 
@@ -37,22 +28,11 @@ def test_project_skills_are_complete_and_named_by_directory() -> None:
     directories = {
         path.name for path in ROOT.iterdir() if (path / "SKILL.md").is_file()
     }
-    assert directories == WORKFLOW_SKILLS | DFM_SKILLS
-    for name in directories:
+    assert directories == EXPECTED
+    for name in EXPECTED:
         text = (ROOT / name / "SKILL.md").read_text(encoding="utf-8")
         assert _frontmatter(text)["name"] == name
-    for name in WORKFLOW_SKILLS:
         assert (ROOT / name / "agents" / "openai.yaml").is_file()
-
-
-def test_mechanical_dfm_bundle_matches_the_trial_lock() -> None:
-    lock = json.loads((ROOT / "mechanical-dfm.lock.json").read_text(encoding="utf-8"))
-    files = {
-        path.relative_to(ROOT).as_posix(): sha256(path.read_bytes()).hexdigest()
-        for skill in DFM_SKILLS
-        for path in (ROOT / skill).rglob("*.md")
-    }
-    assert files == lock["files_sha256"]
 
 
 def test_mechanical_design_skill_routes_the_complete_normal_process() -> None:
