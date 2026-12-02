@@ -1,0 +1,18 @@
+{
+  "bundle": "Mechanical DFM",
+  "version": "0.5.0",
+  "files_sha256": {
+    "dfm-fff/SKILL.md": "459079bde80c28865d554dd20c8b21ff2def3475d519f960b6a96229898af4eb",
+    "dfm-fff/references/profile-and-verification.md": "3d45cd3e73fce70face13c6c6477e64af98d6a36e8e9bb5ac857b193ffd67027",
+    "dfm-injection-molding/SKILL.md": "00e1e6cd4e9b46e5530848aa6019f78d603663d381ead6b9a9f8977a3727dd62",
+    "dfm-injection-molding/references/tooling-and-verification.md": "5d233433554cd44241376d2bcc3117f05c93d4ec370d311a5d48ad4b72573ba2",
+    "dfm-machining/SKILL.md": "239d9d1714d3e7745b231ad2268ee9bc060d67c5ca99f354b38d9ca6998598a6",
+    "dfm-machining/references/milling.md": "4074f2038b55e624b50817290a822d7433d107b38604566ae002ef5d25e942af",
+    "dfm-machining/references/turning.md": "91653683c0b77a404ce01cd9d7e0df3380ca71ee488bb966eb12ee1433eba023",
+    "dfm-sheet-metal/SKILL.md": "18527777c4c4c962db343a618d9ba9fdc3796d038444b0175df6ce293abdfb28",
+    "dfm-sheet-metal/references/cutting-and-forming.md": "0105f67924d0f494c7044fb4149db4949f286d7245e6a1fe998acf67c6d0421f",
+    "dfm-sheet-metal/references/flat-pattern-and-handoff.md": "038d7201da0ce1701ca9790c5dfba21fd609c17c4b06d1dd66850a9b2f9abca5",
+    "mechanical-dfm/SKILL.md": "cec65d7f71ea8d072adf2ac96acfbb43a43ef0fd0505ec62355680e06f0edec9",
+    "mechanical-dfm/references/part-record.md": "c7be90eeab71ecddb564f9bf5276bc5ca5e2768fa0e87de8717c93e30998c10d"
+  }
+}

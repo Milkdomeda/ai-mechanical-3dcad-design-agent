@@ -24,6 +24,7 @@
 - For non-trivial work, establish the function, operating sequence, units, envelope, interfaces, loads, motion, material, environment, standards, standard parts, fits, manufacturing constraints, maintenance, safety constraints, and acceptance criteria as applicable.
 - Separate user facts from derived values and assumptions. Stop for direction when a missing choice materially affects geometry, safety, compatibility, cost, or validation.
 - Record numeric requirements with units and explicit validation tolerances. Do not invent manufacturing tolerances.
+- For custom parts, use [Mechanical DFM](.agents/skills/mechanical-dfm/SKILL.md) to establish the manufacturing route and apply the relevant specialist before proposing geometry. Verify the fabrication export against the process plan.
 
 ## FreeCAD and standard parts
 
@@ -60,5 +61,5 @@
 - Add or update focused tests for each behavioral change, then run the supported offline suite. Run database and FreeCAD integration tests when those boundaries change and the required services are available.
 - Verify wheel and source distribution contents, clean installation, CLI and MCP entry points, package resources, migrations, configuration bootstrap, public allowlists, and documentation links before release.
 - Do not weaken a failing check to obtain a pass. Document precise environment-based skips and unsupported claims.
-- Keep generated FCStd/STEP models, drawings, images, BOM exports, validation results, databases, knowledge contents, caches, and credentials outside the public repository.
+- Keep generated FCStd/STEP models, drawings, raw screenshots, BOM exports, validation results, databases, knowledge contents, caches, and credentials outside the public repository. Publish only selected documentation illustrations explicitly listed in the release allowlist.
 - Do not push, publish, tag, or open a pull request unless the user explicitly requests that external action.

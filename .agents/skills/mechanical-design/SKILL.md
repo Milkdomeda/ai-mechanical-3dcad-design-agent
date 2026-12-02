@@ -10,6 +10,11 @@ for one natural-language decision on that direction. Treat clear Chinese or
 English agreement as `APPROVE`, clear disagreement as `REJECT`, and ambiguous or
 conditional language as `UNCLEAR`.
 
+For custom parts, use [Mechanical DFM](../mechanical-dfm/SKILL.md) to establish
+the manufacturing route and apply its specialist before proposing geometry.
+Carry the process decisions through modeling and verify the fabrication export
+when closing the design.
+
 After approval:
 
 1. call `design_start` and then `design_knowledge_retrieve`;
