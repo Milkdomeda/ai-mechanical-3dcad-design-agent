@@ -368,6 +368,7 @@ def test_windows_checks_use_two_ntfs_volumes_and_owned_cleanup(filename, job) ->
     if job == "installed-startup":
         runs = "\n".join(step.get("run", "") for step in steps)
         assert runs.index("Initialize-TestVolumes") < runs.index("7z x")
+        assert "-UseVirtualSecondVolume:" in setup and "windows-11-arm" in setup
         assert "Join-Path $env:CI_PRIMARY_ROOT 'Startup FreeCAD tools'" in runs
         assert '--root "$env:CI_PRIMARY_ROOT/startup-evidence/baseline"' in runs
         assert '--root "$env:CI_PRIMARY_ROOT/startup-evidence/primary-$cell"' in runs

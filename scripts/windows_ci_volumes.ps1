@@ -7,6 +7,7 @@ function Select-TestVolumes($Disks) {
 }
 
 function Initialize-TestVolumes {
+    param([switch]$UseVirtualSecondVolume)
     $disks = @(Get-CimInstance Win32_LogicalDisk)
     $disks | Format-Table DeviceID, DriveType, FileSystem, FreeSpace | Out-Host
     $volumes = @(Select-TestVolumes $disks)
@@ -16,7 +17,7 @@ function Initialize-TestVolumes {
     New-Item -ItemType Directory -Path $primary -ErrorAction Stop | Out-Null
     "CI_PRIMARY_ROOT=$primary" >> $env:GITHUB_ENV
 
-    if ($volumes.Count -lt 2) {
+    if ($UseVirtualSecondVolume -or $volumes.Count -lt 2) {
         # Back the new disk with the verified NTFS volume. Record ownership
         # before attachment so a later setup failure still runs cleanup.
         $letter = 90..68 | ForEach-Object { [string][char]$_ } |
@@ -45,6 +46,11 @@ function Initialize-TestVolumes {
     }
     if (!$second -or $second.DeviceID -eq $volumes[0].DeviceID) {
         throw 'Two distinct fixed NTFS volumes are required'
+    }
+    $firstId = (Get-Volume -DriveLetter ($volumes[0].DeviceID[0])).UniqueId
+    $secondId = (Get-Volume -DriveLetter ($second.DeviceID[0])).UniqueId
+    if (!$firstId -or !$secondId -or $firstId -eq $secondId) {
+        throw 'The selected drives must have distinct volume identities'
     }
     $secondary = Join-Path ($second.DeviceID + '\') $name
     New-Item -ItemType Directory -Path $secondary -ErrorAction Stop | Out-Null

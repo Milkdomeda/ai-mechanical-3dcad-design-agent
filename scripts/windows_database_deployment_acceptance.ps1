@@ -27,8 +27,8 @@ if ($ContractProbe) {
         required_image_platform = 'linux/amd64'
         required_python = 'CPython 3.12 x64'
         required_filesystem = 'fixed NTFS'
-        primary_temp_volume = 'C:'
-        second_ntfs_volume = 'D:'
+        primary_temp_volume = 'fixed NTFS containing the temporary directory'
+        second_ntfs_volume = 'distinct fixed NTFS containing the second root'
         second_ntfs_gates = @('Gate00', 'Gate02', 'Gate03')
         distinct_volume_preflight = $true
         cleanup_failure_overrides_body = $true
@@ -84,18 +84,13 @@ function Assert-D3VolumeLayout {
     )
     $primary = Assert-FixedNtfsDirectory -Value $PrimaryTemp -Label 'TEMP/TMP root'
     $second = Assert-FixedNtfsDirectory -Value $SecondRoot -Label 'Second NTFS root'
-    if ([IO.Path]::GetPathRoot($primary) -ne 'C:\') {
-        throw 'TEMP/TMP root must be on C:'
-    }
-    if ([IO.Path]::GetPathRoot($second) -ne 'D:\') {
-        throw 'Second NTFS root must be on D:'
-    }
+    # Drive letters vary across hosted runners and can alias the same volume.
     $primaryIdentity = Get-FixedNtfsVolumeIdentity -Directory $primary
     $secondIdentity = Get-FixedNtfsVolumeIdentity -Directory $second
     if ([string]::IsNullOrWhiteSpace($primaryIdentity) -or
         [string]::IsNullOrWhiteSpace($secondIdentity) -or
         $primaryIdentity -eq $secondIdentity) {
-        throw 'TEMP/TMP and second NTFS root must be distinct fixed NTFS volumes'
+        throw 'Two distinct fixed NTFS volumes are required'
     }
     return [ordered]@{
         primary = $primary

@@ -32,7 +32,8 @@ jobs:
         shell: pwsh
         run: |
           . ./scripts/windows_ci_volumes.ps1
-          Initialize-TestVolumes
+          # Exercise the single-NTFS fallback even when both hosted disks use NTFS.
+          Initialize-TestVolumes -UseVirtualSecondVolume:('${{ matrix.runner }}' -eq 'windows-11-arm')
       - name: Build and install candidate wheel
         shell: pwsh
         run: |

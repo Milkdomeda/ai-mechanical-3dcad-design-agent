@@ -405,11 +405,14 @@ def test_windows_d3_runner_contract_keeps_second_volume_for_filesystem_gates() -
     assert probe.returncode == 0, probe.stderr
     contract = json.loads(probe.stdout)
     assert contract["second_ntfs_gates"] == ["Gate00", "Gate02", "Gate03"]
+    assert contract["required_filesystem"] == "fixed NTFS"
+    assert contract["distinct_volume_preflight"] is True
 
 
 @pytest.mark.skipif(shutil.which("pwsh") is None, reason="PowerShell 7 required")
+@pytest.mark.parametrize("reverse", [False, True])
 def test_windows_d3_runner_separates_primary_temp_from_second_ntfs_root(
-    tmp_path: Path,
+    tmp_path: Path, reverse: bool,
 ) -> None:
     raw_second = os.environ.get("MECH_DESIGN_WINDOWS_SECOND_NTFS_ROOT", "").strip()
     if not raw_second:
@@ -420,6 +423,7 @@ def test_windows_d3_runner_separates_primary_temp_from_second_ntfs_root(
     second = Path(raw_second) / f"d3-volume-layout-{uuid.uuid4().hex}"
     second.mkdir()
     try:
+        temp_root, other_root = (second, primary) if reverse else (primary, second)
         probe = subprocess.run(
             [
                 shutil.which("pwsh"),
@@ -429,9 +433,9 @@ def test_windows_d3_runner_separates_primary_temp_from_second_ntfs_root(
                 str(WINDOWS_D3_RUNNER),
                 "-VolumeLayoutProbe",
                 "-PrimaryTempParent",
-                str(primary),
+                str(temp_root),
                 "-SecondNtfsRoot",
-                str(second),
+                str(other_root),
             ],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
@@ -452,6 +456,7 @@ def test_windows_d3_runner_separates_primary_temp_from_second_ntfs_root(
             "cleanup": True,
         }
         assert list(primary.iterdir()) == []
+        assert list(second.iterdir()) == []
     finally:
         shutil.rmtree(second, ignore_errors=False)
 
@@ -486,7 +491,7 @@ def test_windows_d3_runner_rejects_same_volume_layout(tmp_path: Path) -> None:
     )
 
     assert probe.returncode != 0
-    assert "Second NTFS root must be on D:" in probe.stderr
+    assert "Two distinct fixed NTFS volumes are required" in probe.stderr
     assert list(primary.iterdir()) == []
 
 
