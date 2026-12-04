@@ -37,6 +37,7 @@ CAD_OR_REPORT_SUFFIXES = {
 PRIVATE_PATH_PARTS = {"designs", "output", "knowledge", "vendor", ".env" + ".local"}
 EXPECTED_PUBLIC_CI = ('.github/workflows/windows-freecad-startup.yml', '.github/workflows/windows.yml', '.github/workflows/fea-gui-automation.yml', '.github/workflows/fea-p0-paths.yml', '.github/workflows/fea-p0-r1.yml', '.github/workflows/fea-p0.yml')
 EXPECTED_PUBLIC_SCRIPTS = (
+    'scripts/windows_ci_volumes.ps1',
     'scripts/windows_database_deployment_acceptance.ps1',
     'scripts/windows_release_acceptance.ps1',
     'scripts/fea_acceptance.py',
@@ -305,7 +306,7 @@ def test_public_windows_workflow_is_immutable_and_noninteractive() -> None:
         "git config --global core.autocrlf false",
         "uv sync --frozen --group test --python 3.12",
         "UV_CACHE_DIR=$cache",
-        "MECH_DESIGN_WINDOWS_SECOND_NTFS_ROOT=$secondVolume",
+        "Initialize-TestVolumes",
         "Prewarm the pinned build and runtime dependencies",
         "uv export --frozen --group test",
         "uv pip install --link-mode copy --python $python --constraint $constraints $wheel.FullName pytest==9.1.1 jsonschema==4.26.0",
@@ -333,31 +334,68 @@ def test_public_windows_workflow_is_immutable_and_noninteractive() -> None:
         assert forbidden not in workflow
 
 
-def test_public_windows_release_uses_real_second_ntfs_and_owned_cleanup() -> None:
+@pytest.mark.parametrize(("filename", "job"), [
+    ("windows.yml", "public-windows"),
+    ("windows-freecad-startup.yml", "installed-startup"),
+])
+def test_windows_checks_use_two_ntfs_volumes_and_owned_cleanup(filename, job) -> None:
     import yaml
 
     workflow = yaml.safe_load(
-        (PROJECT_ROOT / ".github/workflows/windows.yml").read_text(encoding="utf-8")
+        (PROJECT_ROOT / ".github/workflows" / filename).read_text(encoding="utf-8")
     )
-    steps = workflow["jobs"]["public-windows"]["steps"]
+    steps = workflow["jobs"][job]["steps"]
     setup = next(step["run"] for step in steps if step.get("name") == "Prepare isolated Windows runner roots")
+    assert "windows_ci_volumes.ps1" in setup and "Initialize-TestVolumes" in setup
+    helper = (PROJECT_ROOT / "scripts/windows_ci_volumes.ps1").read_text(encoding="utf-8")
     for required in (
-        "DriveType=3",
+        "$_.DriveType -eq 3",
         "$_.FileSystem -eq 'NTFS'",
-        "$_.DeviceID -ne $primaryDrive",
         "create vdisk",
         "format fs=ntfs",
-        "$volume.DeviceID -eq $primaryDrive",
-        "MECH_DESIGN_WINDOWS_SECOND_NTFS_ROOT=$secondVolume",
-        "FEA_OWNED_TEST_VHD=$vhd",
+        "MECH_DESIGN_WINDOWS_SECOND_NTFS_ROOT=$secondary",
+        "CI_OWNED_TEST_VHD=$vhd",
+        "TEMP=$primary",
+        "TMP=$primary",
     ):
-        assert required in setup
+        assert required in helper
     cleanup = next(step for step in steps if step.get("name") == "Detach only the virtual disk created by this job")
-    assert cleanup["if"] == "always() && env.FEA_OWNED_TEST_VHD != ''"
-    assert "if ($vhd -ne $expected)" in cleanup["run"]
-    assert "detach vdisk" in cleanup["run"]
-    assert "Owned virtual disk detach failed" in cleanup["run"]
+    assert cleanup["if"] == "always() && env.CI_OWNED_TEST_VHD != ''"
+    assert "Dismount-TestVolume" in cleanup["run"]
+    assert "if ($vhd -ne $expected)" in helper
+    assert "detach vdisk" in helper
     assert not any(step.get("continue-on-error") for step in steps)
+    if job == "installed-startup":
+        runs = "\n".join(step.get("run", "") for step in steps)
+        assert runs.index("Initialize-TestVolumes") < runs.index("7z x")
+        assert "Join-Path $env:CI_PRIMARY_ROOT 'Startup FreeCAD tools'" in runs
+        assert '--root "$env:CI_PRIMARY_ROOT/startup-evidence/baseline"' in runs
+        assert '--root "$env:CI_PRIMARY_ROOT/startup-evidence/primary-$cell"' in runs
+        assert '--root "$env:MECH_DESIGN_WINDOWS_SECOND_NTFS_ROOT/$cell"' in runs
+        assert "@('ordinary','extended')" in runs
+        assert steps.index(cleanup) > next(i for i, step in enumerate(steps)
+                                           if step.get("name") == "Preserve startup diagnostics")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows CI runs PowerShell volume selection")
+def test_windows_ci_selects_only_fixed_ntfs_even_with_refs_temp() -> None:
+    # Simulate both hosted layouts regardless of which machine GitHub assigns.
+    subprocess.run(
+        ["pwsh", "-NoProfile", "-NonInteractive", "-Command", """
+        $ErrorActionPreference = 'Stop'
+        . ./scripts/windows_ci_volumes.ps1
+        $system = [pscustomobject]@{DeviceID='S:'; DriveType=3; FileSystem='NTFS'; FreeSpace=10GB}
+        $temp = [pscustomobject]@{DeviceID='T:'; DriveType=3; FileSystem='ReFS'; FreeSpace=20GB}
+        $remote = [pscustomobject]@{DeviceID='N:'; DriveType=4; FileSystem='NTFS'; FreeSpace=30GB}
+        $one = @(Select-TestVolumes @($temp, $remote, $system))
+        if ($one.Count -ne 1 -or $one[0].DeviceID -ne 'S:') { throw 'Expected only system NTFS' }
+        $temp.FileSystem = 'ntfs'
+        $two = @(Select-TestVolumes @($system, $remote, $temp))
+        if (($two.DeviceID -join ',') -ne 'T:,S:') { throw 'Expected two fixed NTFS volumes' }
+        if (@(Select-TestVolumes @($remote)).Count) { throw 'Network drive accepted' }
+        """],
+        cwd=PROJECT_ROOT, check=True,
+    )
 
 
 def test_github_actions_have_exact_build_inventory_entries() -> None:
