@@ -224,6 +224,7 @@ public_ci = [
 ]
 
 public_scripts = [
+  "scripts/windows_ci_volumes.ps1",
   "scripts/windows_database_deployment_acceptance.ps1",
   "scripts/windows_release_acceptance.ps1",
   "scripts/fea_acceptance.py",
